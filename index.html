@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificate of Friendship</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Tangerine:wght@700&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --parchment:#ece0c4;
+    --parchment-dark:#dfcfa3;
+    --ink:#2b1d0e;
+    --ink-soft:#5a4326;
+    --gold:#a9802e;
+    --gold-bright:#d4af37;
+    --gold-deep:#7a5a1d;
+    --wax:#7a1f2b;
+    --wax-dark:#5a1620;
+    --bg:#100c08;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 30% 20%, #1c150c 0%, var(--bg) 60%);
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:28px 16px 60px;
+    font-family:'EB Garamond', serif;
+    color:var(--parchment);
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* faint vignette texture */
+  body::before{
+    content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  }
+
+  .screen{display:none;flex-direction:column;align-items:center;width:100%;max-width:540px;position:relative;z-index:5;}
+  .screen.active{display:flex;}
+
+  /* ════════ SCREEN 1 — INPUT ════════ */
+  .seal-icon{
+    width:84px;height:84px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--wax) 0%, var(--wax-dark) 70%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cinzel',serif;font-weight:900;font-size:30px;color:#e8c77a;
+    box-shadow:0 6px 20px rgba(0,0,0,.6), inset 0 2px 4px rgba(255,255,255,.15);
+    margin-bottom:18px;
+    animation:sealFloat 4s ease-in-out infinite;
+  }
+  @keyframes sealFloat{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-8px) rotate(3deg);}}
+
+  .page-title{
+    font-family:'Cinzel',serif;font-weight:700;
+    font-size:clamp(22px,6vw,32px);
+    letter-spacing:3px;text-transform:uppercase;
+    text-align:center;color:var(--gold-bright);
+    text-shadow:0 2px 12px rgba(212,175,55,.25);
+    animation:fadeDown .6s ease both;
+  }
+  .page-sub{
+    font-family:'Cormorant Garamond',serif;font-style:italic;
+    font-size:clamp(14px,3.6vw,17px);color:#cdbb8f;
+    margin-top:8px;text-align:center;
+    animation:fadeDown .6s .15s ease both;
+  }
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-14px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+
+  .form-card{
+    width:100%;margin-top:30px;padding:30px 24px;
+    background:rgba(236,224,196,.04);
+    border:1px solid rgba(212,175,55,.25);
+    border-radius:4px;
+    backdrop-filter:blur(10px);
+    position:relative;
+    animation:fadeUp .55s .25s ease both;
+  }
+  .form-card::before,.form-card::after{
+    content:'';position:absolute;width:22px;height:22px;
+    border:2px solid var(--gold);opacity:.6;
+  }
+  .form-card::before{top:8px;left:8px;border-right:none;border-bottom:none;}
+  .form-card::after{bottom:8px;right:8px;border-left:none;border-top:none;}
+
+  .f-label{
+    font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;
+    text-transform:uppercase;color:var(--gold);margin-bottom:8px;
+  }
+  .f-input{
+    width:100%;padding:13px 16px;margin-bottom:18px;
+    background:rgba(0,0,0,.2);
+    border:1px solid rgba(212,175,55,.35);
+    border-radius:2px;color:var(--parchment);
+    font-family:'Cormorant Garamond',serif;font-size:clamp(17px,4.5vw,20px);font-weight:600;
+    outline:none;transition:border-color .2s, box-shadow .2s;
+  }
+  .f-input::placeholder{color:rgba(236,224,196,.25);font-style:italic;}
+  .f-input:focus{border-color:var(--gold-bright);box-shadow:0 0 0 3px rgba(212,175,55,.12);}
+
+  .generate-btn{
+    width:100%;margin-top:8px;padding:16px;
+    font-family:'Cinzel',serif;font-weight:700;font-size:clamp(13px,3.6vw,15px);
+    letter-spacing:2px;text-transform:uppercase;
+    border:1px solid var(--gold-bright);border-radius:2px;cursor:pointer;
+    background:linear-gradient(135deg, var(--gold-deep), var(--gold));
+    color:#1b1306;
+    box-shadow:0 8px 26px rgba(169,128,46,.35);
+    transition:transform .15s, box-shadow .15s;
+  }
+  .generate-btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(212,175,55,.5);}
+  .generate-btn:active{transform:translateY(0);}
+
+  .hint-note{margin-top:14px;font-size:12px;color:rgba(236,224,196,.35);text-align:center;font-style:italic;}
+
+  /* ════════ SCREEN 2 — SEALING ANIMATION ════════ */
+  #s2{justify-content:center;align-items:center;min-height:60vh;}
+  .seal-stage{position:relative;width:220px;height:220px;display:flex;align-items:center;justify-content:center;}
+  .parchment-roll{
+    position:absolute;inset:0;border-radius:6px;
+    background:linear-gradient(135deg, var(--parchment), var(--parchment-dark));
+    opacity:0; transform:scale(.4);
+    animation:rollIn .6s .1s ease forwards;
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
+  }
+  @keyframes rollIn{from{opacity:0;transform:scale(.4) rotate(-8deg);}to{opacity:1;transform:scale(1) rotate(0);}}
+
+  .drip{
+    position:absolute; left:50%; top:50%;
+    width:10px;height:10px;border-radius:50%;
+    background:var(--wax);
+    transform:translate(-50%,-50%) scale(0);
+    animation:dripDrop 0.5s 0.9s ease forwards;
+  }
+  @keyframes dripDrop{
+    0%{transform:translate(-50%,-130%) scale(.3);opacity:0;}
+    40%{opacity:1;}
+    100%{transform:translate(-50%,-50%) scale(7);opacity:1;}
+  }
+
+  .seal-stamp{
+    position:absolute;left:50%;top:50%;
+    width:84px;height:84px;border-radius:50%;
+    transform:translate(-50%,-50%) scale(0) rotate(40deg);
+    background:radial-gradient(circle at 35% 30%, #8a2333 0%, var(--wax-dark) 75%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cinzel',serif;font-weight:900;font-size:28px;color:#e8c77a;
+    box-shadow:0 6px 24px rgba(0,0,0,.6), inset 0 2px 6px rgba(255,255,255,.18), inset 0 -3px 6px rgba(0,0,0,.3);
+    animation:stampDown 0.5s 1.5s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  @keyframes stampDown{
+    0%{transform:translate(-50%,-50%) scale(0) rotate(40deg);opacity:0;}
+    60%{transform:translate(-50%,-50%) scale(1.25) rotate(-6deg);opacity:1;}
+    100%{transform:translate(-50%,-50%) scale(1) rotate(0deg);opacity:1;}
+  }
+
+  .seal-label{
+    margin-top:30px;font-family:'Cinzel',serif;font-size:clamp(14px,4vw,17px);
+    letter-spacing:2px;text-transform:uppercase;color:var(--gold-bright);
+    text-align:center;animation:labelPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes labelPulse{0%,100%{opacity:.5;}50%{opacity:1;}}
+
+  /* ════════ SCREEN 3 — CERTIFICATE ════════ */
+  #s3{align-items:center;}
+
+  .cert-frame-outer{
+    width:100%;
+    animation:certReveal .7s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes certReveal{from{opacity:0;transform:scale(.85) translateY(30px);}to{opacity:1;transform:scale(1) translateY(0);}}
+
+  #certificate{
+    width:100%;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,255,255,.35) 0%, transparent 40%),
+      linear-gradient(135deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+    border:3px double var(--gold-deep);
+    border-radius:3px;
+    padding:30px 22px 26px;
+    position:relative;
+    color:var(--ink);
+    box-shadow:0 30px 80px rgba(0,0,0,.6);
+    overflow:hidden;
+  }
+  #certificate::before{
+    content:'';position:absolute;inset:10px;
+    border:1px solid rgba(122,90,29,.5);
+    pointer-events:none;
+  }
+  .corner-flourish{
+    position:absolute;width:34px;height:34px;
+    border:2px solid var(--gold);opacity:.7;pointer-events:none;
+  }
+  .cf-tl{top:14px;left:14px;border-right:none;border-bottom:none;}
+  .cf-tr{top:14px;right:14px;border-left:none;border-bottom:none;}
+  .cf-bl{bottom:14px;left:14px;border-right:none;border-top:none;}
+  .cf-br{bottom:14px;right:14px;border-left:none;border-top:none;}
+
+  .cert-eyebrow{
+    text-align:center;font-family:'Cinzel',serif;font-size:11px;
+    letter-spacing:3px;text-transform:uppercase;color:var(--gold-deep);
+    margin-bottom:6px;
+  }
+  .cert-title{
+    text-align:center;font-family:'Cinzel',serif;font-weight:900;
+    font-size:clamp(20px,6vw,28px);letter-spacing:2px;text-transform:uppercase;
+    color:var(--ink);margin-bottom:4px;
+  }
+  .cert-title span{color:var(--wax);}
+  .cert-divider{
+    width:120px;height:1px;background:var(--gold-deep);margin:14px auto;position:relative;
+  }
+  .cert-divider::before{
+    content:'❦';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    background:var(--parchment);padding:0 10px;color:var(--gold-deep);font-size:16px;
+  }
+
+  .cert-names{
+    text-align:center;font-family:'Tangerine',cursive;font-weight:700;
+    font-size:clamp(34px,11vw,52px);color:var(--ink);line-height:1.1;
+    margin:6px 0 2px;
+  }
+  .cert-and{
+    text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;
+    color:var(--ink-soft);font-size:clamp(13px,3.5vw,16px);margin-bottom:14px;
+  }
+
+  .cert-body{
+    font-family:'Cormorant Garamond',serif;font-size:clamp(13.5px,3.7vw,16px);
+    line-height:1.75;color:var(--ink-soft);text-align:center;
+    padding:0 6px;margin-bottom:16px;
+  }
+  .cert-body b{color:var(--ink);font-weight:600;}
+
+  .titles-box{
+    background:rgba(122,90,29,.07);
+    border-top:1px solid rgba(122,90,29,.3);
+    border-bottom:1px solid rgba(122,90,29,.3);
+    padding:14px 10px;margin-bottom:16px;
+  }
+  .title-row{
+    display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    font-family:'Cormorant Garamond',serif;font-size:clamp(12.5px,3.3vw,14.5px);
+    padding:5px 4px;color:var(--ink-soft);
+  }
+  .title-row b{font-family:'Cinzel',serif;font-weight:700;font-size:.92em;color:var(--ink);text-transform:uppercase;letter-spacing:.4px;}
+  .title-row + .title-row{border-top:1px dotted rgba(122,90,29,.3);}
+
+  .cert-stats{
+    display:flex;justify-content:center;gap:18px;margin-bottom:18px;flex-wrap:wrap;
+  }
+  .stat{text-align:center;}
+  .stat-num{font-family:'Cinzel',serif;font-weight:900;font-size:clamp(20px,5.5vw,26px);color:var(--wax);}
+  .stat-lbl{font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-soft);margin-top:2px;}
+
+  .cert-footer{
+    display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;
+    padding:0 4px;
+  }
+  .sig-block{text-align:center;flex:1;}
+  .sig-line{
+    font-family:'Tangerine',cursive;font-size:clamp(22px,6vw,28px);
+    color:var(--ink);border-bottom:1px solid var(--ink-soft);
+    padding-bottom:2px;min-height:30px;
+  }
+  .sig-cap{font-family:'Cinzel',serif;font-size:8.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-soft);margin-top:4px;}
+
+  .wax-seal-final{
+    width:64px;height:64px;border-radius:50%;flex-shrink:0;margin:0 10px;
+    background:radial-gradient(circle at 35% 30%, #8a2333 0%, var(--wax-dark) 75%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cinzel',serif;font-weight:900;font-size:20px;color:#e8c77a;
+    box-shadow:0 4px 14px rgba(0,0,0,.45), inset 0 2px 4px rgba(255,255,255,.15);
+    transform:rotate(-8deg);
+  }
+
+  .cert-date{
+    text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;
+    font-size:11px;color:var(--ink-soft);margin-top:14px;
+  }
+
+  /* action buttons below certificate */
+  .cert-actions{
+    width:100%;display:flex;gap:10px;margin-top:24px;
+    animation:fadeUp .4s .3s ease both;
+  }
+  .ca-primary{
+    flex:2;padding:15px;font-family:'Cinzel',serif;font-weight:700;
+    font-size:clamp(12px,3.3vw,14px);letter-spacing:1.5px;text-transform:uppercase;
+    border:1px solid var(--gold-bright);border-radius:2px;cursor:pointer;
+    background:linear-gradient(135deg, var(--gold-deep), var(--gold));
+    color:#1b1306;box-shadow:0 8px 24px rgba(169,128,46,.35);
+    transition:transform .15s;
+  }
+  .ca-primary:hover{transform:translateY(-2px);}
+  .ca-secondary{
+    flex:1;padding:15px;font-family:'Cinzel',serif;font-weight:700;
+    font-size:clamp(11px,3vw,13px);letter-spacing:1px;text-transform:uppercase;
+    border:1px solid rgba(212,175,55,.4);border-radius:2px;cursor:pointer;
+    background:transparent;color:var(--gold-bright);
+    transition:all .2s;
+  }
+  .ca-secondary:hover{background:rgba(212,175,55,.1);transform:translateY(-2px);}
+
+  /* sparkle particles */
+  .spark{position:fixed;pointer-events:none;z-index:200;animation:sparkFly linear forwards;}
+  @keyframes sparkFly{0%{opacity:1;transform:translateY(0) rotate(0) scale(1);}100%{opacity:0;transform:translateY(-90px) rotate(540deg) scale(.3);}}
+
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+  .shake{animation:shake .4s ease !important;border-color:var(--wax) !important;}
+
+  @media (max-width:420px){
+    .cert-footer{flex-direction:column;gap:14px;}
+    .wax-seal-final{margin:0;}
+    .cert-stats{gap:12px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ SCREEN 1: INPUT ═══ -->
+<div class="screen active" id="s1">
+  <div class="seal-icon">F</div>
+  <div class="page-title">Certificate of Friendship</div>
+  <div class="page-sub">Have your bond officially notarized 🪶</div>
+
+  <div class="form-card">
+    <div class="f-label">First Party</div>
+    <input class="f-input" id="n1" placeholder="Your name..." maxlength="20" autocomplete="off"
+      onkeydown="if(event.key==='Enter')document.getElementById('n2').focus()">
+
+    <div class="f-label">Second Party</div>
+    <input class="f-input" id="n2" placeholder="Friend's name..." maxlength="20" autocomplete="off"
+      onkeydown="if(event.key==='Enter')generate()">
+
+    <button class="generate-btn" onclick="generate()">🕯️ Notarize Our Friendship</button>
+    <div class="hint-note">Legally binding in absolutely no jurisdictions</div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 2: SEALING ═══ -->
+<div class="screen" id="s2">
+  <div class="seal-stage">
+    <div class="parchment-roll"></div>
+    <div class="drip"></div>
+    <div class="seal-stamp" id="sealStampInner">F</div>
+  </div>
+  <div class="seal-label">Sealing your certificate...</div>
+</div>
+
+<!-- ═══ SCREEN 3: CERTIFICATE ═══ -->
+<div class="screen" id="s3">
+  <div class="cert-frame-outer">
+    <div id="certificate">
+      <div class="corner-flourish cf-tl"></div>
+      <div class="corner-flourish cf-tr"></div>
+      <div class="corner-flourish cf-bl"></div>
+      <div class="corner-flourish cf-br"></div>
+
+      <div class="cert-eyebrow">This Certifies That</div>
+      <div class="cert-title">Official <span>Bond</span> of Friendship</div>
+      <div class="cert-divider"></div>
+
+      <div class="cert-names" id="certNames"></div>
+      <div class="cert-and">are hereby recognized as certified, registered, lifelong friends</div>
+
+      <div class="cert-body" id="certBody"></div>
+
+      <div class="titles-box" id="titlesBox"></div>
+
+      <div class="cert-stats" id="certStats"></div>
+
+      <div class="cert-footer">
+        <div class="sig-block">
+          <div class="sig-line" id="sigName1"></div>
+          <div class="sig-cap">First Party Signature</div>
+        </div>
+        <div class="wax-seal-final" id="finalSeal">F</div>
+        <div class="sig-block">
+          <div class="sig-line" id="sigName2"></div>
+          <div class="sig-cap">Second Party Signature</div>
+        </div>
+      </div>
+
+      <div class="cert-date" id="certDate"></div>
+    </div>
+  </div>
+
+  <div class="cert-actions">
+    <button class="ca-primary" onclick="downloadCert()">⬇️ Download Certificate</button>
+    <button class="ca-secondary" onclick="reset()">🔄 Start Over</button>
+  </div>
+</div>
+
+<script>
+const AC = new (window.AudioContext||window.webkitAudioContext)();
+function tone(f,type,dur,delay=0,vol=.15){
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.connect(g);g.connect(AC.destination);
+  o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0,AC.currentTime+delay);
+  g.gain.linearRampToValueAtTime(vol,AC.currentTime+delay+.01);
+  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+delay+dur);
+  o.start(AC.currentTime+delay);o.stop(AC.currentTime+delay+dur+.05);
+}
+function playThud(){ tone(90,'sine',.25,0,.3); tone(70,'triangle',.3,.02,.2); }
+function playSizzle(){ for(let i=0;i<6;i++) tone(800+Math.random()*400,'sawtooth',.05,i*0.03,.04); }
+function playChime(){ [523,659,784,1047].forEach((f,i)=>tone(f,'triangle',.35,i*0.1,.16)); }
+function playTick(){ tone(700,'sine',.06,0,.08); }
+
+const delay = ms => new Promise(r=>setTimeout(r,ms));
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function hash(str){
+  let h=0; for(let c of str.toLowerCase()) h=(h*31+c.charCodeAt(0))&0xfffffff;
+  return h;
+}
+function shake(id){
+  const el=document.getElementById(id);
+  el.classList.add('shake'); tone(150,'sawtooth',.2,0,.1);
+  setTimeout(()=>el.classList.remove('shake'),400);
+}
+
+// ── TITLE BANK ──
+const titlePairs = [
+  ['Co-Chief of Bad Decisions','Director of Enabling Said Decisions'],
+  ['Minister of Late Night Texts','Secretary of Unanswered Calls'],
+  ['Head of Snack Distribution','Chief Snack Critic'],
+  ['Supreme Commander of Inside Jokes','Keeper of the Group Chat Archives'],
+  ['Vice President of Bad Ideas','President of Going Along With It'],
+  ['Director of Emotional Support','Chief Officer of Tough Love'],
+  ['Ambassador of Unsolicited Advice','Minister of Ignoring It Anyway'],
+  ['Chief Hype Officer','Head of Reality Checks'],
+  ['Senior Drama Consultant','Junior Drama Consultant'],
+  ['First Responder, 3AM Crises','Backup Responder, Also 3AM'],
+  ['Director of Group Chat Chaos','Moderator Who Gave Up Long Ago'],
+  ['Chief Plans-Cancelling Officer','Loyal Attendee Regardless'],
+  ['Master of Forgotten Birthdays','Forgiver-in-Chief'],
+  ['Head Chef of Burnt Food','Official Taste Tester (Brave)'],
+  ['Director of Long Voice Notes','Listener of Said Voice Notes (Eventually)'],
+];
+
+const bondCertBodies = [
+  (a,b) => `Let it be known throughout the land that <b>${a}</b> and <b>${b}</b> have entered into a sacred and unbreakable pact, sealed in laughter, fortified by shared snacks, and witnessed by an alarming number of group chat screenshots.`,
+  (a,b) => `By the powers vested in absolutely no one, this document confirms that <b>${a}</b> and <b>${b}</b> are bound together by years of inside jokes, questionable decisions, and a mutual refusal to ever fully explain themselves to outsiders.`,
+  (a,b) => `This certifies that <b>${a}</b> and <b>${b}</b> have officially achieved peak friendship status — measured in shared memes, emergency phone calls, and the rare and precious ability to finish each other's terrible sentences.`,
+];
+
+const closingLines = [
+  n => `May this bond remain stronger than ${n}'s wifi signal and more reliable than public transit.`,
+  n => `Witnessed under candlelight, several cups of coffee, and one (1) minor disagreement about pineapple on pizza.`,
+  n => `This certificate is valid for life, or until one of you forgets the other's birthday — whichever comes first.`,
+];
+
+function getCertData(n1, n2) {
+  const h = hash(n1+n2);
+  const titles = titlePairs[h % titlePairs.length];
+  const body = bondCertBodies[h % bondCertBodies.length](n1, n2);
+  const closing = closingLines[(h>>3) % closingLines.length](n1);
+  const friendshipYears = 1 + (h % 9);
+  const chaosLevel = 60 + (h % 39);
+  const loyaltyScore = 70 + ((h>>4) % 29);
+  return { titles, body, closing, friendshipYears, chaosLevel, loyaltyScore };
+}
+
+// ── MAIN FLOW ──
+let N1='', N2='';
+
+function generate(){
+  AC.resume();
+  N1 = document.getElementById('n1').value.trim();
+  N2 = document.getElementById('n2').value.trim();
+  if(!N1){shake('n1');return;}
+  if(!N2){shake('n2');return;}
+  runSeal();
+}
+
+async function runSeal(){
+  showScreen('s2');
+  document.getElementById('sealStampInner').textContent = N1.charAt(0).toUpperCase();
+  playSizzle();
+  await delay(1500);
+  playThud();
+  burst();
+  await delay(900);
+  buildCertificate();
+  showScreen('s3');
+  playChime();
+  setTimeout(burst, 200);
+}
+
+function burst(){
+  const icons = ['✨','💫','🌟','🕯️','📜'];
+  for(let i=0;i<18;i++){
+    setTimeout(()=>{
+      const s=document.createElement('div');
+      s.className='spark';
+      s.textContent=icons[Math.floor(Math.random()*icons.length)];
+      s.style.cssText=`left:${window.innerWidth/2+(Math.random()-0.5)*200}px;top:${window.innerHeight/2+(Math.random()-0.5)*200}px;font-size:${Math.random()*14+10}px;animation-duration:${Math.random()*0.6+0.6}s;`;
+      document.body.appendChild(s);
+      setTimeout(()=>s.remove(),1300);
+    }, i*40);
+  }
+}
+
+function buildCertificate(){
+  const data = getCertData(N1, N2);
+
+  document.getElementById('certNames').textContent = `${N1} & ${N2}`;
+  document.getElementById('certBody').innerHTML = data.body + ' ' + data.closing;
+
+  document.getElementById('titlesBox').innerHTML = `
+    <div class="title-row"><span>${N1} is hereby appointed</span><b>${data.titles[0]}</b></div>
+    <div class="title-row"><span>${N2} is hereby appointed</span><b>${data.titles[1]}</b></div>
+  `;
+
+  document.getElementById('certStats').innerHTML = `
+    <div class="stat"><div class="stat-num">${data.friendshipYears}+</div><div class="stat-lbl">Years Strong</div></div>
+    <div class="stat"><div class="stat-num">${data.chaosLevel}%</div><div class="stat-lbl">Chaos Level</div></div>
+    <div class="stat"><div class="stat-num">${data.loyaltyScore}%</div><div class="stat-lbl">Loyalty Score</div></div>
+  `;
+
+  document.getElementById('sigName1').textContent = N1;
+  document.getElementById('sigName2').textContent = N2;
+  document.getElementById('finalSeal').textContent = N1.charAt(0).toUpperCase();
+
+  const today = new Date();
+  const opts = { year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('certDate').textContent = `Sealed and delivered on this day, ${today.toLocaleDateString('en-US', opts)}`;
+}
+
+// ── DOWNLOAD ──
+function downloadCert(){
+  AC.resume();
+  playTick();
+  const el = document.getElementById('certificate');
+  html2canvas(el, { backgroundColor:null, scale:2.5, useCORS:true }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = `friendship-certificate-${N1}-${N2}.png`.replace(/\s+/g,'-');
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+
+function reset(){
+  document.getElementById('n1').value='';
+  document.getElementById('n2').value='';
+  showScreen('s1');
+  playTick();
+}
+</script>
+<p style="position:fixed; bottom:10px; width:100%; text-align:center; font-size:12px; color:gray;">
+Made with MagicLink Nepal 💖
+</p>
+</body>
+</html>
